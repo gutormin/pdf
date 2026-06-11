@@ -105,13 +105,45 @@ nav{position:sticky;top:0;z-index:200;background:rgba(250,249,247,.92);backdrop-
 .dz-link{color:var(--red);text-decoration:underline}
 .fi-hidden{display:none}
 .flist{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
-.fitem{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--bg);border:1px solid var(--b);border-radius:var(--rmd)}
+.fitem{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--bg);border:1px solid var(--b);border-radius:var(--rmd);transition:border-color .15s,background .15s}
+.fitem.drag-over{border-color:var(--red);background:#fdf2f0}
+.fitem.dragging{opacity:.4}
+.fitem-handle{cursor:grab;color:var(--ink4);display:flex;padding:2px 4px;flex-shrink:0}
+.fitem-handle:active{cursor:grabbing}
+.fitem-handle svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.fitem-num{font-size:10px;font-weight:600;color:var(--ink4);min-width:14px;text-align:center;flex-shrink:0}
 .fitem-ico{width:26px;height:26px;background:#fdecea;border-radius:5px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
 .fitem-ico svg{width:13px;height:13px;stroke:var(--red);fill:none;stroke-width:2;stroke-linecap:round}
 .fitem-name{flex:1;font-size:12px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fitem-size{font-size:11px;color:var(--ink4);flex-shrink:0}
 .fitem-rm{background:none;border:none;cursor:pointer;color:var(--ink4);padding:2px;display:flex}
 .fitem-rm svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.merge-hint{font-size:11px;color:var(--ink4);text-align:center;margin:-6px 0 10px;display:flex;align-items:center;justify-content:center;gap:4px}
+.merge-hint svg{width:11px;height:11px;stroke:var(--ink4);fill:none;stroke-width:2;stroke-linecap:round}
+/* Preview modal */
+.preview-backdrop{display:none;position:fixed;inset:0;z-index:400;background:rgba(24,22,18,.65);backdrop-filter:blur(6px);align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+.preview-backdrop.open{display:flex}
+.preview-modal{background:#fff;border-radius:var(--rxl);width:100%;max-width:720px;box-shadow:var(--shl);overflow:hidden;animation:min .22s ease;margin:auto}
+.preview-hd{padding:16px 20px 14px;border-bottom:1px solid var(--b);display:flex;align-items:center;justify-content:space-between}
+.preview-hd h2{font-size:15px;font-weight:500;color:var(--ink)}
+.preview-hd p{font-size:12px;color:var(--ink3);margin-top:2px}
+.preview-hd-right{display:flex;align-items:center;gap:8px}
+.preview-close{width:28px;height:28px;border-radius:var(--rsm);border:1px solid var(--b);background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.preview-close svg{width:12px;height:12px;stroke:var(--ink3);fill:none;stroke-width:2;stroke-linecap:round}
+.preview-pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;padding:20px}
+.preview-page{display:flex;flex-direction:column;align-items:center;gap:6px}
+.preview-thumb{width:100%;aspect-ratio:210/297;background:var(--bg2);border:1px solid var(--b);border-radius:var(--rsm);overflow:hidden;display:flex;align-items:center;justify-content:center;position:relative}
+.preview-thumb canvas{width:100%;height:100%;object-fit:contain}
+.preview-thumb-loading{font-size:11px;color:var(--ink4)}
+.preview-page-label{font-size:11px;color:var(--ink3)}
+.preview-page-file{font-size:10px;color:var(--ink4);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.preview-footer{padding:14px 20px 18px;border-top:1px solid var(--b);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.preview-info{font-size:12px;color:var(--ink3)}
+.btn-preview-dl{padding:10px 22px;background:var(--teal);color:#fff;border:none;border-radius:var(--rmd);font-family:var(--sans);font-size:14px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:7px}
+.btn-preview-dl:hover{background:var(--teald)}
+.btn-preview-dl svg{width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round}
+.btn-back{padding:10px 18px;background:none;color:var(--ink3);border:1px solid var(--b);border-radius:var(--rmd);font-family:var(--sans);font-size:13px;cursor:pointer}
+.btn-back:hover{background:var(--bg2)}
 .opt-group{margin-bottom:12px}
 .opt-label{display:block;font-size:11px;font-weight:500;color:var(--ink2);margin-bottom:4px}
 .opt-group select,.opt-group input[type=text],.opt-group input[type=password],.opt-group input[type=number]{width:100%;padding:8px 11px;font-family:var(--sans);font-size:13px;background:var(--bg);color:var(--ink);border:1px solid var(--bm);border-radius:var(--rsm);outline:none;appearance:none}
@@ -188,6 +220,31 @@ footer p{font-size:12px;color:var(--ink4)}
   <div class="modal" id="modal">
     <div class="modal-hd" id="mhd"></div>
     <div class="modal-bd" id="mbd"></div>
+  </div>
+</div>
+
+<div class="preview-backdrop" id="preview-backdrop">
+  <div class="preview-modal" id="preview-modal">
+    <div class="preview-hd">
+      <div>
+        <h2 id="preview-title">Prévia do PDF unido</h2>
+        <p id="preview-subtitle">Confira a ordem das páginas antes de baixar</p>
+      </div>
+      <div class="preview-hd-right">
+        <button class="btn-back" onclick="closePreview()">← Voltar</button>
+        <button class="preview-close" onclick="closePreview()" aria-label="Fechar">
+          <svg viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="preview-pages" id="preview-pages"></div>
+    <div class="preview-footer">
+      <span class="preview-info" id="preview-info"></span>
+      <button class="btn-preview-dl" id="preview-dl-btn">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Confirmar e baixar
+      </button>
+    </div>
   </div>
 </div>
 
@@ -295,7 +352,7 @@ var CATS=[
 
 var ALL=[];
 CATS.forEach(function(c){c.tools.forEach(function(t){ALL.push(Object.assign({},t,{catLabel:c.label}));});});
-var files=[],active=null;
+var files=[],active=null,mergedBlobCache=null;
 
 // ── RENDER ──
 function renderAll(q){
@@ -396,10 +453,32 @@ function addFiles(list){
   var b=document.getElementById('btngo');if(b)b.disabled=false;
 }
 
+var dragSrcIdx=null;
+
 function renderFL(){
   var el=document.getElementById('flist');if(!el)return;
+  var isMerge=active&&active.id==='merge';
+  if(isMerge&&files.length>1){
+    var hint=document.getElementById('merge-hint');
+    if(!hint){
+      var h=document.createElement('div');
+      h.id='merge-hint';h.className='merge-hint';
+      h.innerHTML='<svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg> Arraste para reordenar';
+      el.parentNode.insertBefore(h,el);
+    }
+  } else {
+    var hint2=document.getElementById('merge-hint');
+    if(hint2)hint2.remove();
+  }
   el.innerHTML=files.map(function(f,i){
-    return '<div class="fitem">'
+    var handle=isMerge
+      ?'<span class="fitem-handle" draggable="false"><svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="18" x2="16" y2="18"/></svg></span>'
+      +'<span class="fitem-num">'+(i+1)+'</span>'
+      :'';
+    return '<div class="fitem" draggable="'+(isMerge?'true':'false')+'" data-idx="'+i+'"'
+      +(isMerge?' ondragstart="dndStart(event,'+i+')" ondragover="dndOver(event,'+i+')" ondragend="dndEnd(event)" ondrop="dndDrop(event,'+i+')"':'')
+      +'>'
+      +handle
       +'<div class="fitem-ico"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>'
       +'<span class="fitem-name">'+f.name+'</span>'
       +'<span class="fitem-size">'+fmtSz(f.size)+'</span>'
@@ -409,6 +488,24 @@ function renderFL(){
 }
 
 function rmFile(i){files.splice(i,1);renderFL();var b=document.getElementById('btngo');if(b)b.disabled=!files.length;}
+
+// ── DRAG & DROP REORDER ──
+function dndStart(e,i){dragSrcIdx=i;e.currentTarget.classList.add('dragging');e.dataTransfer.effectAllowed='move';}
+function dndOver(e,i){e.preventDefault();e.dataTransfer.dropEffect='move';
+  document.querySelectorAll('.fitem').forEach(function(el){el.classList.remove('drag-over');});
+  if(i!==dragSrcIdx)e.currentTarget.classList.add('drag-over');
+}
+function dndEnd(e){
+  document.querySelectorAll('.fitem').forEach(function(el){el.classList.remove('dragging','drag-over');});
+}
+function dndDrop(e,i){
+  e.preventDefault();
+  if(dragSrcIdx===null||dragSrcIdx===i)return;
+  var moved=files.splice(dragSrcIdx,1)[0];
+  files.splice(i,0,moved);
+  dragSrcIdx=null;
+  renderFL();
+}
 function fmtSz(b){if(b<1024)return b+' B';if(b<1048576)return(b/1024).toFixed(1)+' KB';return(b/1048576).toFixed(2)+' MB';}
 
 // ── PROGRESS ──
@@ -472,18 +569,102 @@ function process(){
 // ── IMPLEMENTATIONS ──
 async function doMerge(){
   if(files.length<2){showErr('Selecione pelo menos 2 PDFs.');return;}
+  mergedBlobCache=null;
+
+  // Step 1: merge in memory
   var merged=await PDFLib.PDFDocument.create();
+  var pageMap=[]; // {fileName, pageIndex}
   for(var i=0;i<files.length;i++){
-    setProg((i/files.length)*80,'Mesclando '+files[i].name+'…');
+    setProg((i/files.length)*70,'Mesclando '+files[i].name+'…');
     var ab=await readAB(files[i]);
     var doc=await PDFLib.PDFDocument.load(ab,{ignoreEncryption:true});
     var pgs=await merged.copyPages(doc,doc.getPageIndices());
-    pgs.forEach(function(p){merged.addPage(p);});
+    pgs.forEach(function(p,pi){
+      merged.addPage(p);
+      pageMap.push({name:files[i].name,pg:pi+1,total:doc.getPageCount()});
+    });
   }
-  setProg(95,'Salvando…');
+  setProg(85,'Gerando prévia…');
   var bytes=await merged.save();
-  setProg(100,'Concluído!');
-  showResult('PDFs unidos',new Blob([bytes],{type:'application/pdf'}),'pdfly-merged.pdf',files.length+' arquivos · '+merged.getPageCount()+' páginas');
+  mergedBlobCache=new Blob([bytes],{type:'application/pdf'});
+  setProg(100,'Pronto — abrindo prévia…');
+
+  // Step 2: show preview
+  document.getElementById('result-area').innerHTML=
+    '<div class="result-box" style="cursor:pointer" onclick="openPreview()">'
+    +'<div class="res-ck"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>'
+    +'<div class="res-txt"><p>Mesclagem concluída</p><span>'+fmtSz(bytes.byteLength)+' · '+merged.getPageCount()+' páginas — clique para ver a prévia</span></div>'
+    +'<button class="btn-dl" style="background:var(--red)" onclick="event.stopPropagation();openPreview()">'
+    +'<svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>'
+    +'Ver prévia</button></div>';
+
+  window._mergePageMap=pageMap;
+  window._mergeTotalPages=merged.getPageCount();
+}
+
+function openPreview(){
+  if(!mergedBlobCache)return;
+  var backdrop=document.getElementById('preview-backdrop');
+  document.getElementById('preview-title').textContent='Prévia do PDF unido';
+  document.getElementById('preview-subtitle').textContent=window._mergeTotalPages+' páginas · '+files.length+' arquivos';
+  document.getElementById('preview-info').textContent=fmtSz(mergedBlobCache.size)+' · '+window._mergeTotalPages+' páginas';
+  document.getElementById('preview-pages').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:2rem;color:var(--ink4);font-size:13px;">Carregando miniaturas…</div>';
+
+  var dlBtn=document.getElementById('preview-dl-btn');
+  dlBtn.onclick=function(){
+    var url=URL.createObjectURL(mergedBlobCache);
+    var a=document.createElement('a');a.href=url;a.download='pdfly-merged.pdf';a.click();
+  };
+
+  backdrop.classList.add('open');
+  document.body.style.overflow='hidden';
+
+  // Render thumbnails with pdf.js
+  setTimeout(function(){renderPreviewThumbs(mergedBlobCache,window._mergePageMap);},100);
+}
+
+async function renderPreviewThumbs(blob, pageMap){
+  if(typeof pdfjsLib==='undefined'){
+    document.getElementById('preview-pages').innerHTML='<p style="color:var(--ink3);font-size:13px;padding:1rem;text-align:center">pdf.js não carregou — mas o PDF está pronto para baixar.</p>';
+    return;
+  }
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+  var ab=await blob.arrayBuffer();
+  var pdfDoc=await pdfjsLib.getDocument({data:ab}).promise;
+  var total=pdfDoc.numPages;
+  var container=document.getElementById('preview-pages');
+  container.innerHTML='';
+
+  for(var i=1;i<=total;i++){
+    var wrapper=document.createElement('div');wrapper.className='preview-page';
+    var thumb=document.createElement('div');thumb.className='preview-thumb';
+    var canvas=document.createElement('canvas');
+    thumb.appendChild(canvas);
+    var label=document.createElement('div');label.className='preview-page-label';label.textContent='Página '+i;
+    var fileLabel=document.createElement('div');fileLabel.className='preview-page-file';
+    if(pageMap&&pageMap[i-1]){
+      var pm=pageMap[i-1];
+      fileLabel.textContent=pm.name+(pm.total>1?' (p.'+pm.pg+'/'+pm.total+')':'');
+    }
+    wrapper.appendChild(thumb);wrapper.appendChild(label);wrapper.appendChild(fileLabel);
+    container.appendChild(wrapper);
+
+    try{
+      var page=await pdfDoc.getPage(i);
+      var vp=page.getViewport({scale:0.4});
+      canvas.width=vp.width;canvas.height=vp.height;
+      canvas.style.width='100%';canvas.style.height='100%';
+      await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+    }catch(e){
+      canvas.remove();
+      thumb.innerHTML='<span class="preview-thumb-loading">Erro</span>';
+    }
+  }
+}
+
+function closePreview(){
+  document.getElementById('preview-backdrop').classList.remove('open');
+  document.body.style.overflow='hidden'; // keep main modal scroll locked
 }
 
 async function doSplit(){
@@ -810,7 +991,12 @@ async function doCompare(){
 }
 
 // ── CLOSE ──
-function closeModal(){document.getElementById('backdrop').classList.remove('open');document.body.style.overflow='';files=[];active=null;}
+function closeModal(){
+  document.getElementById('backdrop').classList.remove('open');
+  document.getElementById('preview-backdrop').classList.remove('open');
+  document.body.style.overflow='';
+  files=[];active=null;mergedBlobCache=null;
+}
 function closeBg(e){if(e.target===document.getElementById('backdrop'))closeModal();}
 document.addEventListener('keydown',function(e){if(e.key==='Escape')closeModal();});
 
